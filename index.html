@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Klub Renang Kemala Bhayangkari</title>
+<meta name="claude:search" content="Aplikasi web absensi dan manajemen (login memakai akun dari database) Klub Renang Kemala Bhayangkari. Atlet login, absen mandiri, melihat jadwal, program latihan, dan catatan waktu personal best; pelatih melihat rekap absensi. Tampilan navy dan aqua, mirip aplikasi klub olahraga atau absensi sekolah.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{navy:'#0F294A',aqua:'#00A8E8',rose:'#F4A2B8',ice:'#F8FAFC'},fontFamily:{sans:['"Plus Jakarta Sans"','Inter','system-ui','sans-serif']}}}}
+</script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:#F8FAFC;color:#0F294A;font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;min-height:100vh}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(15,41,74,.06),0 6px 18px rgba(15,41,74,.07)}
+.focus-ring:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #00A8E8;outline-offset:2px}
+.wave{position:absolute;inset:0;border-radius:9999px;border:3px solid #00A8E8;opacity:0;animation:wave 3.2s ease-out infinite}
+.wave:nth-child(2){animation-delay:1.05s}.wave:nth-child(3){animation-delay:2.1s}
+@keyframes wave{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+.tap{position:absolute;border-radius:9999px;background:rgba(255,255,255,.55);transform:scale(0);animation:tap .7s ease-out forwards;pointer-events:none}
+@keyframes tap{to{transform:scale(4);opacity:0}}
+.scroll-x{overflow-x:auto;scrollbar-width:none}.scroll-x::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.tap{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const S={view:'login',mode:'siswa',tab:'home',sub:'jadwal',day:2,fil:'Semua',st:'Hadir',done:false,note:''};
+const DB={"today":"2026-12-16","akun":[{"u":"admin.klub","nama":"Ny. Ratna Wulandari (Ketua Pengurus)","peran":"Administrator","nia":null,"status":"Aktif","wajib":true,"ok":true,"h":"bd804ee31edb0ac9a38ecd52a2778898b140d0821370c95f147991ebe2b9ea44"},{"u":"dewi.ratnasari","nama":"Iptu Dewi Ratnasari","peran":"Pelatih","nia":null,"status":"Aktif","wajib":true,"ok":true,"h":"ad16e2fe4e82cceb23aade336b48235a31713cf978335a2fe3f9ae27fabb9a9e"},{"u":"agus.hartono","nama":"Bripka Agus Hartono","peran":"Pelatih","nia":null,"status":"Aktif","wajib":true,"ok":true,"h":"f378f1f65ce851b7a8f2f2e6448baaf100b8cdc1a828f372c64071ccf3f2f84a"},{"u":"kb-2024-017","nama":"Budi Santoso","peran":"Atlet","nia":"KB-2024-017","status":"Aktif","wajib":false,"ok":true,"h":"182860fea8d8dd4cf6a172b0b8f133d3307a2416bf12da47c6d351893288d78f"},{"u":"kb-2024-018","nama":"Salsa Nabila Putri","peran":"Atlet","nia":"KB-2024-018","status":"Aktif","wajib":false,"ok":true,"h":"4f148f2347507bda31ebc2df878bdc07815ca47bd036da3f7d08ab7c1f17ce2e"},{"u":"kb-2024-019","nama":"Rafi Ahmad Pratama","peran":"Atlet","nia":"KB-2024-019","status":"Aktif","wajib":false,"ok":true,"h":"7ba9b000dcef9f864199ee1bbfb9950336684f15d8c984cbe755c73b75960e05"},{"u":"kb-2023-009","nama":"Dinda Ayu Lestari","peran":"Atlet","nia":"KB-2023-009","status":"Aktif","wajib":false,"ok":true,"h":"9d3c1f332daa0bd56ad8dce0cd96516644663abf21de278beb359b075f0b7131"},{"u":"kb-2024-022","nama":"Galih Wicaksono","peran":"Atlet","nia":"KB-2024-022","status":"Aktif","wajib":false,"ok":true,"h":"312ee8a83ba91e4a01748b217844b61319b750dd6f6b528166053648ee05cbcd"},{"u":"kb-2025-031","nama":"Aisyah Kirana","peran":"Atlet","nia":"KB-2025-031","status":"Aktif","wajib":false,"ok":true,"h":"6d15f74605a43dda844eff328ac3f71ee9799a82153620e042163719cb00b477"}],"atlet":[{"nia":"KB-2024-017","nama":"Budi Santoso","ku":"KU-2","status":"Aktif","pel":"Iptu Dewi Ratnasari","gaya":"Gaya Bebas"},{"nia":"KB-2024-018","nama":"Salsa Nabila Putri","ku":"KU-2","status":"Aktif","pel":"Iptu Dewi Ratnasari","gaya":"Gaya Bebas"},{"nia":"KB-2024-019","nama":"Rafi Ahmad Pratama","ku":"KU-2","status":"Aktif","pel":"Iptu Dewi Ratnasari","gaya":"Gaya Dada"},{"nia":"KB-2023-009","nama":"Dinda Ayu Lestari","ku":"KU-1","status":"Aktif","pel":"Bripka Agus Hartono","gaya":"Gaya Punggung"},{"nia":"KB-2024-022","nama":"Galih Wicaksono","ku":"KU-3","status":"Aktif","pel":"Bripka Agus Hartono","gaya":"Gaya Kupu-Kupu"},{"nia":"KB-2025-031","nama":"Aisyah Kirana","ku":"Pemula","status":"Aktif","pel":"Bripka Agus Hartono","gaya":"Gaya Bebas"}],"absensi":[{"ts":"2026-12-02T17:30","tgl":"2026-12-02","jam":"","nia":"KB-2024-017","status":"Alpa","alasan":""},{"ts":"2026-12-05T15:29","tgl":"2026-12-05","jam":"15:29","nia":"KB-2024-017","status":"Hadir","alasan":""},{"ts":"2026-12-06T20:05","tgl":"2026-12-06","jam":"","nia":"KB-2024-017","status":"Izin","alasan":"Acara keluarga"},{"ts":"2026-12-09T15:41","tgl":"2026-12-09","jam":"15:41","nia":"KB-2024-017","status":"Hadir","alasan":""},{"ts":"2026-12-12T15:34","tgl":"2026-12-12","jam":"15:34","nia":"KB-2024-017","status":"Hadir","alasan":""},{"ts":"2026-12-02T15:31","tgl":"2026-12-02","jam":"15:31","nia":"KB-2024-018","status":"Hadir","alasan":""},{"ts":"2026-12-05T15:27","tgl":"2026-12-05","jam":"15:27","nia":"KB-2024-018","status":"Hadir","alasan":""},{"ts":"2026-12-09T15:33","tgl":"2026-12-09","jam":"15:33","nia":"KB-2024-018","status":"Hadir","alasan":""},{"ts":"2026-12-12T15:30","tgl":"2026-12-12","jam":"15:30","nia":"KB-2024-018","status":"Hadir","alasan":""},{"ts":"2026-12-16T15:28","tgl":"2026-12-16","jam":"15:28","nia":"KB-2024-018","status":"Hadir","alasan":""},{"ts":"2026-12-16T12:10","tgl":"2026-12-16","jam":"","nia":"KB-2024-019","status":"Izin","alasan":"Les tambahan sekolah"},{"ts":"2026-12-16T15:40","tgl":"2026-12-16","jam":"15:40","nia":"KB-2023-009","status":"Hadir","alasan":""},{"ts":"2026-12-16T07:45","tgl":"2026-12-16","jam":"","nia":"KB-2024-022","status":"Sakit","alasan":"Demam sejak semalam"},{"ts":"2026-12-16T17:30","tgl":"2026-12-16","jam":"","nia":"KB-2025-031","status":"Alpa","alasan":""}],"prestasi":[{"tgl":"2025-10-11","kej":"Open Water Fun Swim Ungaran 2025","nia":"KB-2024-017","gaya":"Gaya Punggung","nomor":50,"sec":34.8,"w":"00:34.80","rank":4,"medali":"-"},{"tgl":"2025-08-23","kej":"Kejurkot Renang Semarang 2025","nia":"KB-2024-017","gaya":"Gaya Bebas","nomor":50,"sec":31.2,"w":"00:31.20","rank":5,"medali":"-"},{"tgl":"2026-08-22","kej":"Kejurprov Jawa Tengah 2026","nia":"KB-2024-017","gaya":"Gaya Bebas","nomor":100,"sec":64.8,"w":"01:04.80","rank":3,"medali":"Perunggu"},{"tgl":"2026-08-22","kej":"Kejurprov Jawa Tengah 2026","nia":"KB-2024-017","gaya":"Gaya Bebas","nomor":200,"sec":141.37,"w":"02:21.37","rank":6,"medali":"-"},{"tgl":"2026-08-22","kej":"Kejurprov Jawa Tengah 2026","nia":"KB-2024-017","gaya":"Gaya Punggung","nomor":50,"sec":33.9,"w":"00:33.90","rank":4,"medali":"-"},{"tgl":"2026-08-22","kej":"Kejurprov Jawa Tengah 2026","nia":"KB-2024-017","gaya":"Gaya Punggung","nomor":100,"sec":72.05,"w":"01:12.05","rank":5,"medali":"-"},{"tgl":"2026-10-03","kej":"Piala Bhayangkari Cup 2026","nia":"KB-2024-017","gaya":"Gaya Dada","nomor":50,"sec":36.12,"w":"00:36.12","rank":2,"medali":"Perak"},{"tgl":"2026-10-03","kej":"Piala Bhayangkari Cup 2026","nia":"KB-2024-017","gaya":"Gaya Dada","nomor":100,"sec":81.66,"w":"01:21.66","rank":4,"medali":"-"},{"tgl":"2026-11-14","kej":"Kejurkot Renang Semarang 2026","nia":"KB-2024-017","gaya":"Gaya Bebas","nomor":50,"sec":29.45,"w":"00:29.45","rank":1,"medali":"Emas"},{"tgl":"2026-11-14","kej":"Kejurkot Renang Semarang 2026","nia":"KB-2024-017","gaya":"Gaya Kupu-Kupu","nomor":50,"sec":34.71,"w":"00:34.71","rank":3,"medali":"Perunggu"},{"tgl":"2026-11-14","kej":"Kejurkot Renang Semarang 2026","nia":"KB-2024-018","gaya":"Gaya Bebas","nomor":50,"sec":31.88,"w":"00:31.88","rank":2,"medali":"Perak"},{"tgl":"2026-11-14","kej":"Kejurkot Renang Semarang 2026","nia":"KB-2023-009","gaya":"Gaya Punggung","nomor":50,"sec":38.4,"w":"00:38.40","rank":1,"medali":"Emas"}],"jadwal":[{"hari":"Selasa","sesi":"Pagi","mulai":"06:00","selesai":"08:00","lokasi":"Kolam Utama, 50m","kel":"KU-1 & KU-2","pel":"Bripka Agus Hartono","prog":"P-KU1-01","total":3000},{"hari":"Rabu","sesi":"Sore","mulai":"15:30","selesai":"17:30","lokasi":"Kolam Utama, 50m","kel":"KU-2","pel":"Iptu Dewi Ratnasari","prog":"P-KU2-01","total":2400},{"hari":"Jumat","sesi":"Pagi","mulai":"06:00","selesai":"07:30","lokasi":"Kolam Latihan, 25m","kel":"Pemula & KU-3","pel":"Bripka Agus Hartono","prog":"P-PEM-01","total":1300},{"hari":"Sabtu","sesi":"Sore","mulai":"15:30","selesai":"17:30","lokasi":"Kolam Utama, 50m","kel":"KU-2","pel":"Iptu Dewi Ratnasari","prog":"P-KU2-01","total":2400},{"hari":"Sabtu","sesi":"Pagi","mulai":"07:00","selesai":"08:30","lokasi":"Kolam Latihan, 25m","kel":"Pemula","pel":"Bripka Agus Hartono","prog":"P-PEM-01","total":1300}],"program":{"P-KU2-01":[{"n":"Warm-up","d":"400m Free + 4x50m Choice @1:00","m":400},{"n":"Drills / Teknik","d":"8x50m Kickboard + 6x50m Catch-up Drill","m":700},{"n":"Main Set","d":"10x100m Freestyle @1:45","m":1000},{"n":"Cool-down","d":"300m Easy Choice","m":300}],"P-KU1-01":[{"n":"Warm-up","d":"600m Free","m":600},{"n":"Drills / Teknik","d":"12x50m Drill Pilihan","m":600},{"n":"Main Set","d":"15x100m Freestyle @1:40","m":1500},{"n":"Cool-down","d":"300m Easy Choice","m":300}],"P-PEM-01":[{"n":"Warm-up","d":"200m Free","m":200},{"n":"Drills / Teknik","d":"8x50m Kickboard","m":400},{"n":"Main Set","d":"12x50m Freestyle @1:20","m":600},{"n":"Cool-down","d":"100m Easy","m":100}]},"absenPel":[{"ts":"2026-12-02T15:12","tgl":"2026-12-02","user":"dewi.ratnasari","nama":"Iptu Dewi Ratnasari","status":"Hadir","jam":"15:12","telat":0,"alasan":""},{"ts":"2026-12-05T15:25","tgl":"2026-12-05","user":"dewi.ratnasari","nama":"Iptu Dewi Ratnasari","status":"Hadir","jam":"15:25","telat":0,"alasan":""},{"ts":"2026-12-09T15:36","tgl":"2026-12-09","user":"dewi.ratnasari","nama":"Iptu Dewi Ratnasari","status":"Hadir","jam":"15:36","telat":6,"alasan":""},{"ts":"2026-12-12T15:20","tgl":"2026-12-12","user":"dewi.ratnasari","nama":"Iptu Dewi Ratnasari","status":"Hadir","jam":"15:20","telat":0,"alasan":""},{"ts":"2026-12-16T15:12","tgl":"2026-12-16","user":"dewi.ratnasari","nama":"Iptu Dewi Ratnasari","status":"Hadir","jam":"15:12","telat":0,"alasan":""},{"ts":"2026-12-01T05:48","tgl":"2026-12-01","user":"agus.hartono","nama":"Bripka Agus Hartono","status":"Hadir","jam":"05:48","telat":0,"alasan":""},{"ts":"2026-12-04T05:55","tgl":"2026-12-04","user":"agus.hartono","nama":"Bripka Agus Hartono","status":"Hadir","jam":"05:55","telat":0,"alasan":""},{"ts":"2026-12-05T07:10","tgl":"2026-12-05","user":"agus.hartono","nama":"Bripka Agus Hartono","status":"Hadir","jam":"07:10","telat":10,"alasan":""},{"ts":"2026-12-08T05:30","tgl":"2026-12-08","user":"agus.hartono","nama":"Bripka Agus Hartono","status":"Izin","jam":"","telat":"","alasan":"Dinas luar kota"},{"ts":"2026-12-11T05:50","tgl":"2026-12-11","user":"agus.hartono","nama":"Bripka Agus Hartono","status":"Hadir","jam":"05:50","telat":0,"alasan":""},{"ts":"2026-12-12T06:52","tgl":"2026-12-12","user":"agus.hartono","nama":"Bripka Agus Hartono","status":"Hadir","jam":"06:52","telat":0,"alasan":""},{"ts":"2026-12-15T05:57","tgl":"2026-12-15","user":"agus.hartono","nama":"Bripka Agus Hartono","status":"Hadir","jam":"05:57","telat":0,"alasan":""}]};
+const TODAY=DB.today,HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'],days=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],BLS=BLN.map(x=>x.slice(0,3));
+const P=i=>new Date(i+'T00:00:00'),dow=i=>(P(i).getDay()+6)%7,pad=n=>String(n).padStart(2,'0');
+const addD=(i,n)=>{const d=P(i);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dm=i=>HARI[dow(i)]+', '+P(i).getDate()+' '+BLN[P(i).getMonth()];
+const dl=i=>dm(i)+' '+P(i).getFullYear();
+const ds=i=>HARI[dow(i)].slice(0,3)+', '+P(i).getDate()+' '+BLS[P(i).getMonth()]+' '+P(i).getFullYear();
+const fdt=i=>P(i).getDate()+' '+BLS[P(i).getMonth()]+' '+P(i).getFullYear();
+const wk=()=>days.map((_,i)=>P(addD(TODAY,i-dow(TODAY))));
+const BC={'Warm-up':['#00A8E8','flame'],'Drills / Teknik':['#F4A2B8','target'],'Main Set':['#0F294A','zap'],'Cool-down':['#1B8A5A','wind']};
+const GO=['Gaya Bebas','Gaya Dada','Gaya Punggung','Gaya Kupu-Kupu'];
+let U=null,A={},hist=[],sched=[],prog=[],pb=[],tl=[],rekap=[],stat={},nx=null;const jadwalBaru=[];
+const isDone=()=>DB.absensi.some(a=>a.nia===U.nia&&a.tgl===TODAY);
+function hydrate(){
+ const n=U.nia;A=DB.atlet.find(a=>a.nia===n)||{};
+ const mine=DB.absensi.filter(a=>a.nia===n).sort((a,b)=>b.ts.localeCompare(a.ts));
+ hist=mine.slice(0,5).map(a=>({t:ds(a.tgl),j:a.jam||'—',s:a.status}));
+ sched=days.map((_,i)=>DB.jadwal.filter(j=>j.hari===HARI[i]&&j.kel.split(/\s*&\s*/).includes(A.ku)).sort((x,y)=>x.mulai.localeCompare(y.mulai)).map(j=>({w:j.sesi,j:j.mulai+' – '+j.selesai,k:j.lokasi,g:j.kel,pel:j.pel,id:j.prog,tot:j.total})));
+ nx=null;for(let o=0;o<7&&!nx;o++){const d=addD(TODAY,o),s=sched[dow(d)];if(s.length)nx={d,o,s:s[0]}}
+ prog=nx?(DB.program[nx.s.id]||[]).map(b=>({n:b.n,d:b.d,m:b.m,c:(BC[b.n]||BC['Main Set'])[0],i:(BC[b.n]||BC['Main Set'])[1]})):[];
+ const mm=mine.filter(a=>a.tgl.startsWith(TODAY.slice(0,7)));
+ const mp=DB.prestasi.filter(p=>p.nia===n),best={};
+ mp.forEach(p=>{const k=p.gaya+p.nomor;if(!best[k]||p.sec<best[k].sec)best[k]=p});
+ const bl=Object.values(best);
+ stat={pct:mm.length?Math.round(mm.filter(a=>a.status==='Hadir').length/mm.length*100):0,med:mp.filter(p=>p.medali!=='-').length,last:bl.slice().sort((a,b)=>b.tgl.localeCompare(a.tgl))[0]};
+ pb=bl.sort((a,b)=>GO.indexOf(a.gaya)-GO.indexOf(b.gaya)||a.nomor-b.nomor).map(p=>({g:p.gaya,n:p.nomor+'m',w:p.w,t:fdt(p.tgl)}));
+ tl=mp.slice().sort((a,b)=>b.tgl.localeCompare(a.tgl)).map(p=>({a:p.kej,p:(p.rank<=3?'Juara ':'Peringkat ')+p.rank+' · '+p.nomor+'m '+p.gaya,w:p.w,m:['🥇','🥈','🥉'][p.rank-1]||'🏊'}));
+}
+function staffData(){rekap=DB.atlet.filter(a=>a.status==='Aktif').map(a=>{const r=DB.absensi.find(x=>x.nia===a.nia&&x.tgl===TODAY);return {n:a.nama,k:a.ku,s:r?r.status:'Belum absen',j:(r&&r.jam)||'—'}})}
+const sc={Hadir:['#DCFCE7','#14532D','#16A34A'],Izin:['#FEF3C7','#78350F','#D97706'],Sakit:['#FEF3C7','#78350F','#D97706'],Alpa:['#FEE2E2','#7F1D1D','#DC2626'],'Belum absen':['#E2E8F0','#334155','#64748B']};
+const badge=s=>`<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold" style="background:${sc[s][0]};color:${sc[s][1]}"><span class="h-2 w-2 rounded-full" style="background:${sc[s][2]}"></span>${s}</span>`;
+const ic=(n,c='h-5 w-5')=>`<i data-lucide="${n}" class="${c}"></i>`;
+const logo=(sz='h-12 w-12')=>`<div class="${sz} shrink-0 rounded-2xl bg-navy grid place-items-center relative overflow-hidden"><div class="absolute bottom-0 inset-x-0 h-1/2 bg-aqua/70"></div>${ic('waves','h-1/2 w-1/2 text-white relative')}</div>`;
+const NAV=[['home','Beranda','house'],['absen','Absen','circle-check-big'],['jadwal','Jadwal & Program','calendar-days'],['prestasi','Prestasi','trophy']];
+
+function render(){
+ const a=$('#app');
+ a.innerHTML=S.view==='login'?login():S.view==='admin'?admin():shell();
+ lucide.createIcons();
+}
+function go(o){Object.assign(S,o);render();window.scrollTo(0,0)}
+
+function login(){const st=S.mode==='staf';return `
+<main class="min-h-screen grid place-items-center px-4 py-8" style="background:linear-gradient(180deg,#0F294A 0%,#0F294A 38%,#F8FAFC 38%)">
+ <div class="card w-full max-w-md p-6 sm:p-8">
+  <div class="flex items-center gap-3">${logo()}<div><h1 class="text-xl font-extrabold leading-tight">Klub Renang<br>Kemala Bhayangkari</h1></div></div>
+  <p class="mt-5 text-slate-700 text-sm">${st?'Masuk ke panel pelatih atau administrator.':'Masuk untuk absen dan melihat jadwal latihan.'}</p>
+  <label class="mt-5 block text-sm font-bold" for="nia">${st?'Username':'NIA atau nama lengkap'}</label>
+  <input id="nia" class="mt-1.5 w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base font-medium" autocomplete="off" autocapitalize="off">
+  <label class="mt-4 block text-sm font-bold" for="pin">${st?'Kata sandi':'PIN atau tanggal lahir'}</label>
+  <input id="pin" type="password" class="mt-1.5 w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base font-medium" placeholder="${st?'':'DDMMYYYY'}" onkeydown="if(event.key==='Enter')doLogin()">
+  <p id="err" role="alert" hidden class="mt-3 rounded-xl bg-red-100 p-3 text-sm font-bold text-red-900"></p>
+  <button onclick="doLogin()" class="mt-5 w-full rounded-xl bg-navy py-3.5 text-base font-extrabold text-white active:scale-[.98]">${st?'Masuk sebagai pelatih atau admin':'Masuk sebagai siswa'}</button>
+  <button onclick="go({mode:'${st?'siswa':'staf'}'})" class="mt-4 block w-full text-center text-sm font-bold text-navy underline underline-offset-4">${st?'Kembali ke login siswa':'Login pelatih atau admin'}</button>
+  <details class="mt-4 text-xs font-semibold text-slate-600"><summary class="cursor-pointer font-bold">Akun contoh untuk uji coba</summary>
+   <p class="mt-1">Siswa: KB-2024-017 / 12082012<br>Pelatih: dewi.ratnasari / Pelatih#Dewi26<br>Admin: admin.klub / Admin#Klub2026</p></details>
+ </div>
+</main>`}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function doLogin(){
+ const e=m=>{const x=$('#err');x.textContent=m;x.hidden=false};
+ const id=$('#nia').value.trim().toLowerCase(),pw=$('#pin').value;
+ if(!id||!pw)return e('Isi '+(S.mode==='staf'?'username dan kata sandi.':'NIA dan PIN.'));
+ if(!window.crypto||!crypto.subtle)return e('Browser ini tidak mendukung login. Buka halaman lewat https.');
+ const a=DB.akun.find(x=>x.u===id||(x.peran==='Atlet'&&x.nama.toLowerCase()===id));
+ if(!a||await sha(a.u+'|'+pw)!==a.h)return e((S.mode==='staf'?'Username atau kata sandi':'NIA atau PIN')+' tidak cocok. Periksa lalu coba lagi.');
+ if(!a.ok)return e('Akun ini belum aktif. Hubungi administrator klub.');
+ if(S.mode==='siswa'&&a.peran!=='Atlet')return e('Akun ini milik pelatih atau admin. Pilih "Login pelatih atau admin".');
+ if(S.mode==='staf'&&a.peran==='Atlet')return e('Akun ini milik siswa. Pilih "Kembali ke login siswa".');
+ U=a;
+ if(a.peran==='Atlet'){hydrate();go({view:'app',tab:'home',sub:'jadwal',day:dow(TODAY),fil:'Semua',st:'Hadir',note:'',done:isDone()})}
+ else{staffData();go({view:'admin',stab:'beranda',pst:'Hadir',pnote:'',q:'',kuf:'Semua'})}
+}
+function out(){U=null;go({view:'login',mode:'siswa'})}
+function rail(items,on,key,who){
+ const b=items.map(([k,l,i])=>`<button onclick="go({${key}:'${k}'})" aria-current="${on===k}" class="flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center text-[10px] font-bold leading-tight lg:flex-row lg:gap-3 lg:px-4 lg:py-3 lg:text-left lg:text-sm ${on===k?'bg-white/15 text-white ring-1 ring-aqua':'text-slate-200 hover:bg-white/10'}">${ic(i)}<span>${l}</span></button>`).join('');
+ return `<aside class="fixed inset-y-0 left-0 z-30 flex w-[4.75rem] flex-col bg-navy px-1.5 pt-[max(.75rem,env(safe-area-inset-top,0px))] pb-[max(.75rem,env(safe-area-inset-bottom,0px))] text-white lg:w-64 lg:p-4">
+ <div class="mb-4 flex items-center justify-center gap-3 lg:mb-6 lg:justify-start">${logo('h-10 w-10 lg:h-11 lg:w-11')}<span class="hidden text-sm font-extrabold leading-tight lg:block">Kemala<br>Bhayangkari</span></div>
+ <nav class="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Menu utama">${b}</nav>
+ <div class="mt-2 rounded-xl lg:bg-white/10 lg:p-3"><div class="mb-1 hidden lg:block"><p class="text-sm font-extrabold leading-tight">${who[0]}</p><p class="text-xs font-semibold text-aqua">${who[1]}</p></div>
+ <button onclick="out()" class="flex w-full flex-col items-center gap-1 px-1 py-2 text-[10px] font-bold lg:flex-row lg:gap-2 lg:px-0 lg:py-1 lg:text-sm">${ic('log-out','h-5 w-5 lg:h-4 lg:w-4')}Keluar</button></div></aside>`}
+function shell(){
+ const body={home,absen,jadwal,prestasi}[S.tab]();
+ return rail(NAV,S.tab,'tab',[U.nama,'Atlet · '+A.ku])+`<main class="pl-[4.75rem] lg:pl-64"><div class="mx-auto max-w-3xl px-3 pb-10 pt-5 sm:px-4">${body}</div></main>`}
+
+function home(){
+ const ini=U.nama.split(' ').map(w=>w[0]).slice(0,2).join(''),L=stat.last;
+ const lbl=!nx?'Belum ada sesi':nx.o===0?'Latihan hari ini':nx.o===1?'Latihan besok':'Latihan berikutnya';
+ const cta=nx&&nx.o===0&&!S.done?['Absen masuk sekarang','absen']:nx&&nx.o===0?['Lihat absen hari ini','absen']:['Lihat jadwal','jadwal'];
+ return `
+<header class="flex items-center gap-3">
+ <div class="h-14 w-14 rounded-full bg-navy text-white grid place-items-center text-xl font-extrabold ring-4 ring-rose/60">${ini}</div>
+ <div class="min-w-0 flex-1"><h1 class="text-xl font-extrabold">Halo, ${U.nama}!</h1>
+ <div class="mt-1 flex flex-wrap gap-1.5"><span class="rounded-full bg-rose px-2.5 py-0.5 text-xs font-extrabold text-navy">${A.ku}</span>
+ <span class="rounded-full ${A.status==='Aktif'?'bg-green-100 text-green-900':'bg-slate-200 text-slate-800'} px-2.5 py-0.5 text-xs font-bold">${A.status}</span><span class="text-xs font-semibold text-slate-600 self-center">NIA ${U.nia}</span></div></div>
+</header>
+<section class="mt-5 rounded-3xl bg-navy p-5 text-white relative overflow-hidden">
+ <div class="absolute -right-10 -bottom-12 h-44 w-44 rounded-full bg-aqua/30"></div><div class="absolute -right-2 -bottom-16 h-44 w-44 rounded-full bg-aqua/20"></div>
+ <p class="text-sm font-bold text-aqua">${lbl}</p>
+ ${nx?`<h2 class="mt-1 text-2xl font-extrabold">${dm(nx.d)} · ${nx.s.j.slice(0,5)}</h2>
+ <div class="mt-3 space-y-1.5 text-sm font-medium text-slate-100 relative">
+  <p class="flex items-center gap-2">${ic('user-round','h-4 w-4')}Pelatih ${nx.s.pel}</p>
+  <p class="flex items-center gap-2">${ic('map-pin','h-4 w-4')}${nx.s.k} · Total ${nx.s.tot.toLocaleString('id-ID')}m</p></div>
+ <button onclick="go({tab:'${cta[1]}'})" class="relative mt-5 w-full rounded-2xl bg-aqua py-4 text-lg font-extrabold text-navy active:scale-[.98]">${cta[0]}</button>`:`<h2 class="mt-1 text-xl font-extrabold">Jadwal kelompok ${A.ku} belum diisi</h2><p class="mt-2 text-sm text-slate-100">Tanyakan ke pelatih.</p>`}
+</section>
+<section class="mt-4 grid grid-cols-3 gap-3 text-center">
+ <div class="card p-3">${ic('calendar-check','h-6 w-6 mx-auto text-aqua')}<p class="mt-1 text-2xl font-extrabold">${stat.pct}%</p><p class="text-xs font-semibold text-slate-600">Hadir bulan ini</p></div>
+ <div class="card p-3">${ic('medal','h-6 w-6 mx-auto text-rose')}<p class="mt-1 text-2xl font-extrabold">${stat.med}</p><p class="text-xs font-semibold text-slate-600">Medali</p></div>
+ <div class="card p-3">${ic('waves','h-6 w-6 mx-auto text-aqua')}<p class="mt-1 text-sm font-extrabold leading-tight pt-1.5">${A.gaya}</p><p class="mt-1 text-xs font-semibold text-slate-600">Target utama</p></div>
+</section>
+<section class="mt-4 card p-4"><h3 class="font-extrabold">Personal best terbaru</h3>
+ ${L?`<div class="mt-2 flex items-end justify-between"><div><p class="text-sm font-semibold text-slate-600">${L.nomor}m ${L.gaya}</p><p class="text-3xl font-extrabold tabular-nums">${L.w}</p></div>
+ <span class="rounded-full bg-rose px-3 py-1 text-xs font-extrabold text-navy">${fdt(L.tgl)}</span></div>`:'<p class="mt-2 text-sm font-semibold text-slate-700">Belum ada catatan waktu. Ikuti lomba untuk mencatat personal best pertama.</p>'}</section>`}
+
+function absen(){
+ const ts=sched[dow(TODAY)][0],open=!!ts;
+ const main=!open?`<p class="py-8 text-center text-sm font-semibold text-slate-700">Tidak ada sesi latihan untuk ${A.ku} hari ini.</p>`:S.done?`
+ <div class="grid place-items-center py-6"><div class="h-44 w-44 rounded-full bg-green-600 text-white grid place-items-center text-center shadow-lg">
+ <div>${ic('check','h-14 w-14 mx-auto')}<p class="mt-1 font-extrabold">Tercatat</p><p class="text-sm font-semibold">${hist[0].s}${hist[0].j!=='—'?' · '+hist[0].j+' WIB':''}</p></div></div>
+ <p class="mt-4 text-sm font-semibold text-slate-700">Absen ${dm(TODAY)} sudah masuk ke database.</p></div>`:
+ S.st==='Hadir'?`
+ <div class="grid place-items-center py-8"><div class="relative h-44 w-44"><span class="wave"></span><span class="wave"></span><span class="wave"></span>
+ <button id="ci" onclick="checkin(event)" class="absolute inset-0 overflow-hidden rounded-full bg-navy text-white shadow-xl grid place-items-center active:scale-95 transition-transform">
+ <span>${ic('waves','h-10 w-10 mx-auto text-aqua')}<span class="mt-1 block text-lg font-extrabold">Absen<br>masuk</span></span></button></div></div>`:`
+ <div class="py-4"><label for="note" class="text-sm font-bold">Alasan ${S.st.toLowerCase()}</label>
+ <textarea id="note" rows="3" class="mt-1.5 w-full rounded-xl border-2 border-slate-300 p-3 text-base" placeholder="Contoh: demam sejak semalam">${S.note}</textarea>
+ <button onclick="checkin()" class="mt-3 w-full rounded-xl bg-navy py-3.5 font-extrabold text-white">Kirim keterangan ${S.st.toLowerCase()}</button></div>`;
+ return `
+<h1 class="text-2xl font-extrabold">Absen latihan</h1>
+<div class="mt-3 flex flex-wrap gap-2">
+ <span class="inline-flex items-center gap-1.5 rounded-full bg-aqua/20 px-3 py-1.5 text-xs font-bold">${ic('clock','h-4 w-4')}${open?'Sesi dibuka ('+ts.j+' WIB)':'Tidak ada sesi hari ini'}</span>
+ <span class="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-900">${ic('database','h-4 w-4')}Sumber: sheet Absensi</span></div>
+<section class="card mt-4 px-4 pt-4">
+ <div role="radiogroup" aria-label="Status kehadiran" class="grid grid-cols-3 gap-2">
+ ${['Hadir','Izin','Sakit'].map(s=>`<button role="radio" aria-checked="${S.st===s}" ${S.done||!open?'disabled':''} onclick="go({st:'${s}'})" class="rounded-xl border-2 py-2.5 text-sm font-extrabold ${S.st===s?'border-navy bg-navy text-white':'border-slate-300 text-navy'}">${s}</button>`).join('')}</div>
+ ${main}</section>
+<section class="card mt-4 p-4"><h2 class="font-extrabold">Riwayat 5 kehadiran terakhir</h2>
+ <ul class="mt-2 divide-y divide-slate-200">${hist.map(h=>`<li class="flex items-center justify-between py-3"><div><p class="text-sm font-bold">${h.t}</p><p class="text-xs font-semibold text-slate-600">Masuk ${h.j}</p></div>${badge(h.s)}</li>`).join('')||'<li class="py-3 text-sm font-semibold text-slate-700">Belum ada riwayat absensi.</li>'}</ul></section>`}
+
+function checkin(e){
+ if(S.st!=='Hadir'){const n=$('#note');if(!n.value.trim()){n.focus();n.style.borderColor='#DC2626';return}S.note=n.value}
+ if(e){const b=e.currentTarget,r=b.getBoundingClientRect(),t=document.createElement('span');t.className='tap';
+  t.style.cssText=`width:60px;height:60px;left:${e.clientX-r.left-30}px;top:${e.clientY-r.top-30}px`;b.appendChild(t);}
+ setTimeout(()=>{const n=new Date(),hh=pad(n.getHours())+':'+pad(n.getMinutes()),ok=S.st==='Hadir';
+  DB.absensi.push({ts:TODAY+'T'+(ok?hh:'12:00'),tgl:TODAY,jam:ok?hh:'',nia:U.nia,status:S.st,alasan:ok?'':S.note});
+  hydrate();S.done=true;render()},e?450:0)}
+
+function jadwal(){
+ const sess=(sched[S.day]||[]).map(x=>`<div class="card p-4 border-l-8 ${x.w==='Pagi'?'border-rose':'border-aqua'}">
+  <div class="flex items-center justify-between"><span class="rounded-full bg-navy px-3 py-0.5 text-xs font-extrabold text-white">${x.w}</span><span class="text-sm font-extrabold tabular-nums">${x.j}</span></div>
+  <p class="mt-2 flex items-center gap-2 text-sm font-semibold">${ic('map-pin','h-4 w-4 text-aqua')}${x.k}</p>
+  <p class="mt-1 flex items-center gap-2 text-sm font-semibold">${ic('users','h-4 w-4 text-aqua')}${x.g}</p></div>`).join('')||`<div class="card p-5 text-center text-sm font-semibold text-slate-700">Tidak ada latihan hari ${days[S.day]}. Gunakan hari ini untuk istirahat dan peregangan.</div>`;
+ const tot=prog.reduce((a,b)=>a+b.m,0);
+ const jd=`<div class="scroll-x -mx-4 mt-4 flex gap-2 px-4">${days.map((d,i)=>`<button onclick="go({day:${i}})" aria-pressed="${S.day===i}" class="shrink-0 w-16 rounded-2xl border-2 py-2.5 ${S.day===i?'border-navy bg-navy text-white':'border-slate-300 bg-white'}"><span class="block text-xs font-bold">${d}</span><span class="block text-lg font-extrabold">${wk()[i].getDate()}</span>${sched[i].length?`<span class="mx-auto mt-0.5 block h-1.5 w-1.5 rounded-full ${S.day===i?'bg-aqua':'bg-rose'}"></span>`:'<span class="block h-1.5"></span>'}</button>`).join('')}</div>
+  <div class="mt-4 space-y-3">${sess}</div>`;
+ const pr=`<div class="mt-4 flex items-center justify-between"><div><p class="text-sm font-semibold text-slate-600">${nx?ds(nx.d)+' · '+A.ku:'Belum ada sesi'}</p><h2 class="text-lg font-extrabold">${nx&&nx.o===0?'Program hari ini':'Program sesi berikutnya'}</h2></div>
+  <span class="rounded-full bg-rose px-3 py-1.5 text-sm font-extrabold text-navy">Total: ${tot.toLocaleString('id-ID')} Meter</span></div>
+  <div class="mt-3 space-y-3">${prog.map(p=>`<div class="card flex gap-3 p-4"><div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white" style="background:${p.c}">${ic(p.i)}</div>
+  <div class="min-w-0 flex-1"><div class="flex justify-between gap-2"><h3 class="font-extrabold">${p.n}</h3><span class="text-sm font-extrabold tabular-nums text-slate-700">${p.m}m</span></div><p class="mt-0.5 text-sm font-medium text-slate-700">${p.d}</p></div></div>`).join('')}</div>`;
+ return `<h1 class="text-2xl font-extrabold">Jadwal & program</h1>
+ <div role="tablist" class="mt-3 grid grid-cols-2 rounded-xl bg-slate-200 p-1">${[['jadwal','Jadwal latihan'],['program','Program latihan']].map(([k,l])=>`<button role="tab" aria-selected="${S.sub===k}" onclick="go({sub:'${k}'})" class="rounded-lg py-2.5 text-sm font-extrabold ${S.sub===k?'bg-white text-navy shadow':'text-slate-700'}">${l}</button>`).join('')}</div>
+ ${S.sub==='jadwal'?jd:pr}`}
+
+function prestasi(){
+ const fl=['Semua','Gaya Bebas','Gaya Dada','Gaya Punggung','Gaya Kupu-Kupu'];
+ const L=pb.filter(p=>S.fil==='Semua'||p.g===S.fil);
+ return `<h1 class="text-2xl font-extrabold">Prestasi & catatan waktu</h1>
+ <div class="scroll-x -mx-4 mt-3 flex gap-2 px-4">${fl.map(f=>`<button onclick="go({fil:'${f}'})" aria-pressed="${S.fil===f}" class="shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${S.fil===f?'border-navy bg-navy text-white':'border-slate-300 bg-white'}">${f}</button>`).join('')}</div>
+ <div class="mt-4 grid gap-3 sm:grid-cols-2">${L.map(p=>`<div class="card flex items-center gap-3 p-4"><div class="grid h-12 w-12 place-items-center rounded-full bg-rose/40 text-navy">${ic('trophy','h-6 w-6')}</div>
+  <div class="flex-1"><p class="text-sm font-bold text-slate-700">${p.n} ${p.g}</p><p class="text-2xl font-extrabold tabular-nums">${p.w}</p><p class="text-xs font-semibold text-slate-600">${p.t}</p></div></div>`).join('')}</div>
+ <h2 class="mt-7 text-lg font-extrabold">Riwayat kejuaraan</h2>
+ <ol class="mt-3 border-l-4 border-aqua/50 ml-4">${tl.map(t=>`<li class="relative pb-5 pl-6"><span class="absolute -left-[22px] top-0 grid h-10 w-10 place-items-center rounded-full bg-white text-xl shadow ring-2 ring-aqua">${t.m}</span>
+  <div class="card p-4"><h3 class="font-extrabold leading-snug">${t.a}</h3><p class="mt-1 text-sm font-semibold text-slate-700">${t.p}</p><p class="mt-1 text-lg font-extrabold tabular-nums text-aqua" style="color:#007DAE">${t.w}</p></div></li>`).join('')}</ol>`}
+
+const SN=[['beranda','Beranda','house'],['siswa','Data Siswa','users'],['absensi','Absensi Siswa','clipboard-check'],['pelatih','','user-check'],['jadwal','Jadwal & Program','calendar-days'],['prestasi','Prestasi','trophy'],['akun','Akun','key-round']];
+const isAd=()=>U.peran==='Administrator';
+const sNav=()=>SN.filter(x=>x[0]!=='akun'||isAd()).map(([k,l,i])=>[k,l||(isAd()?'Absensi Pelatih':'Absen Saya'),i]);
+const td=(...c)=>'<tr>'+c.map(x=>`<td class="px-4 py-3">${x}</td>`).join('')+'</tr>';
+const T=(hd,rows,id='')=>`<div class="card overflow-x-auto"><table class="w-full min-w-[640px] text-left text-sm"><thead class="bg-slate-100 text-xs font-extrabold text-slate-700"><tr>${hd.map(x=>`<th class="px-4 py-2.5">${x}</th>`).join('')}</tr></thead><tbody id="${id}" class="divide-y divide-slate-200 font-semibold">${rows}</tbody></table></div>`;
+const H=(t,s='')=>`<h1 class="text-2xl font-extrabold">${t}</h1>${s?`<p class="mt-1 text-sm font-semibold text-slate-600">${s}</p>`:''}`;
+const MO=TODAY.slice(0,7),inMo=x=>x.tgl.startsWith(MO);
+function aStat(a){const m=DB.absensi.filter(x=>x.nia===a.nia&&inMo(x)),c=s=>m.filter(x=>x.status===s).length,t=DB.absensi.find(x=>x.nia===a.nia&&x.tgl===TODAY);
+ return {h:c('Hadir'),i:c('Izin'),s:c('Sakit'),a:c('Alpa'),pct:m.length?Math.round(c('Hadir')/m.length*100):0,today:t?t.status:'Belum absen',jam:(t&&t.jam)||'—',med:DB.prestasi.filter(p=>p.nia===a.nia&&p.medali!=='-').length}}
+function pStat(p){const m=DB.absenPel.filter(x=>x.user===p.u&&inMo(x)),c=s=>m.filter(x=>x.status===s).length,t=DB.absenPel.find(x=>x.user===p.u&&x.tgl===TODAY),l=m.filter(x=>x.status==='Hadir'&&x.telat!=='').map(x=>x.telat);
+ return {h:c('Hadir'),i:c('Izin'),s:c('Sakit'),a:c('Alpa'),today:t?t.status:'Belum absen',jam:(t&&t.jam)||'—',late:l.length?(l.reduce((x,y)=>x+y,0)/l.length).toFixed(1):'0.0'}}
+const todaySes=()=>DB.jadwal.filter(j=>j.hari===HARI[dow(TODAY)]);
+const rowJam=m=>Number(m.slice(0,2))*60+Number(m.slice(3,5));
+
+function admin(){
+ const on=S.stab||'beranda';
+ const page={beranda:sBer,siswa:sSiswa,absensi:sAbs,pelatih:sPel,jadwal:sJad,prestasi:sPre,akun:sAkun}[on]();
+ return rail(sNav(),on,'stab',[U.nama,U.peran])+`<main class="pl-[4.75rem] lg:pl-64"><div class="mx-auto max-w-6xl px-3 py-5 pb-10 sm:px-4">
+ ${U.wajib?'<div class="mb-4 rounded-xl bg-amber-100 p-3 text-sm font-bold text-amber-900">Kata sandi Anda masih sementara. Minta administrator menggantinya di sheet Akun.</div>':''}${page}</div></main>`}
+
+function pCard(){
+ const rec=DB.absenPel.find(x=>x.user===U.u&&x.tgl===TODAY),ses=todaySes().find(j=>j.pel===U.nama);
+ const info=ses?`Sesi ${ses.sesi.toLowerCase()} ${ses.mulai} – ${ses.selesai} · ${ses.kel}`:'Tidak ada sesi terjadwal untuk Anda hari ini';
+ const body=rec?`<div class="mt-3 flex items-center justify-between rounded-xl bg-green-50 p-3"><div><p class="font-extrabold text-green-900">Absen tercatat</p><p class="text-sm font-semibold text-green-900">${rec.jam?'Masuk '+rec.jam+' WIB':rec.status}${rec.telat>0?' · terlambat '+rec.telat+' menit':''}</p></div>${badge(rec.status)}</div>`:`
+ <div role="radiogroup" aria-label="Status kehadiran" class="mt-3 grid grid-cols-3 gap-2">${['Hadir','Izin','Sakit'].map(s=>`<button role="radio" aria-checked="${S.pst===s}" onclick="go({pst:'${s}'})" class="rounded-xl border-2 py-2.5 text-sm font-extrabold ${S.pst===s?'border-navy bg-navy text-white':'border-slate-300 text-navy'}">${s}</button>`).join('')}</div>
+ ${S.pst==='Hadir'?`<button onclick="pcheck()" class="mt-3 w-full rounded-xl bg-aqua py-3.5 text-base font-extrabold text-navy active:scale-[.98]">Absen masuk sekarang</button>`:`<label for="pnote" class="mt-3 block text-sm font-bold">Alasan ${S.pst.toLowerCase()}</label><textarea id="pnote" rows="2" class="mt-1 w-full rounded-xl border-2 border-slate-300 p-3 text-base">${S.pnote||''}</textarea><button onclick="pcheck()" class="mt-2 w-full rounded-xl bg-navy py-3 font-extrabold text-white">Kirim keterangan ${S.pst.toLowerCase()}</button>`}`;
+ return `<section class="card p-4"><h2 class="font-extrabold">Absen pelatih hari ini</h2><p class="mt-0.5 text-sm font-semibold text-slate-700">${info}</p>${body}</section>`}
+function pcheck(){
+ if(S.pst!=='Hadir'){const n=$('#pnote');if(!n.value.trim()){n.focus();n.style.borderColor='#DC2626';return}S.pnote=n.value}
+ const n=new Date(),hh=pad(n.getHours())+':'+pad(n.getMinutes()),ok=S.pst==='Hadir',ses=todaySes().find(j=>j.pel===U.nama);
+ DB.absenPel.push({ts:TODAY+'T'+(ok?hh:'05:00'),tgl:TODAY,user:U.u,nama:U.nama,status:S.pst,jam:ok?hh:'',telat:ok&&ses?Math.max(0,rowJam(hh)-rowJam(ses.mulai)):'',alasan:ok?'':S.pnote});render()}
+
+function sBer(){
+ const as=DB.atlet.filter(a=>a.status==='Aktif'),st=as.map(a=>({a,...aStat(a)})),cnt=s=>st.filter(x=>x.today===s).length;
+ const cards=[['Atlet aktif',as.length,'users'],['Hadir hari ini',cnt('Hadir'),'circle-check-big'],['Izin atau sakit',cnt('Izin')+cnt('Sakit'),'file-text'],['Belum absen / alpa',cnt('Belum absen')+cnt('Alpa'),'circle-alert']];
+ const ses=todaySes().sort((a,b)=>a.mulai.localeCompare(b.mulai));
+ return `${H('Beranda',dl(TODAY))}
+<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">${cards.map(([l,v,i])=>`<div class="card p-4"><div class="flex items-center justify-between text-aqua">${ic(i,'h-6 w-6')}<span class="text-3xl font-extrabold text-navy">${v}</span></div><p class="mt-1 text-sm font-bold text-slate-700">${l}</p></div>`).join('')}</div>
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+ <div class="space-y-4">${U.peran==='Pelatih'?pCard():''}
+  <section><h2 class="mb-2 font-extrabold">Sesi hari ini</h2><div class="space-y-3">${ses.map(j=>{const r=DB.absenPel.find(x=>x.nama===j.pel&&x.tgl===TODAY);return `<div class="card border-l-8 p-4 ${j.sesi==='Pagi'?'border-rose':'border-aqua'}"><div class="flex items-center justify-between"><span class="text-lg font-extrabold tabular-nums">${j.mulai} – ${j.selesai}</span>${badge(r?r.status:'Belum absen')}</div><p class="mt-1 text-sm font-semibold">${j.kel} · ${j.lokasi}</p><p class="text-sm font-semibold text-slate-600">Pelatih ${j.pel}</p></div>`}).join('')||'<div class="card p-4 text-sm font-semibold text-slate-700">Tidak ada sesi latihan hari ini.</div>'}</div></section></div>
+ <section><div class="mb-2 flex items-center justify-between"><h2 class="font-extrabold">Absensi siswa hari ini</h2><button onclick="go({stab:'absensi'})" class="text-sm font-bold text-navy underline underline-offset-4">Lihat semua</button></div>
+ ${T(['Nama','Kelompok','Status','Jam'],st.map(x=>td(`<span class="font-bold">${x.a.nama}</span>`,x.a.ku,badge(x.today),x.jam)).join(''))}</section></div>`}
+
+function siswaRows(){const q=(S.q||'').toLowerCase();return DB.atlet.filter(a=>(S.kuf==='Semua'||a.ku===S.kuf)&&(!q||(a.nama+a.nia).toLowerCase().includes(q))).map(a=>{const s=aStat(a);return td(a.nia,`<span class="font-bold">${a.nama}</span>`,a.ku,a.status,a.pel,a.gaya,s.pct+'%',s.med)}).join('')||'<tr><td colspan="8" class="px-4 py-6 text-center text-slate-600">Tidak ada atlet yang cocok.</td></tr>'}
+function updS(){$('#stbl').innerHTML=siswaRows()}
+function sSiswa(){return `${H('Data siswa',DB.atlet.length+' atlet terdaftar')}
+<div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center"><label class="sr-only" for="cari">Cari atlet</label>
+ <input id="cari" value="${S.q||''}" oninput="S.q=this.value;updS()" placeholder="Cari nama atau NIA" class="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-2.5 text-base sm:max-w-xs">
+ <div class="scroll-x flex gap-2">${['Semua','KU-1','KU-2','KU-3','Pemula'].map(f=>`<button onclick="go({kuf:'${f}'})" aria-pressed="${S.kuf===f}" class="shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${S.kuf===f?'border-navy bg-navy text-white':'border-slate-300 bg-white'}">${f}</button>`).join('')}</div></div>
+<div class="mt-4">${T(['NIA','Nama','Kelompok','Status','Pelatih','Gaya utama','% hadir bulan','Medali'],siswaRows(),'stbl')}</div>`}
+
+function sAbs(){const st=DB.atlet.map(a=>({a,...aStat(a)})),cnt=s=>st.filter(x=>x.today===s).length;
+ return `${H('Absensi siswa',dl(TODAY))}
+<div class="mt-4 flex flex-wrap gap-2">${['Hadir','Izin','Sakit','Alpa','Belum absen'].map(s=>`<div class="card flex items-center gap-2 px-3 py-2"><span class="text-xl font-extrabold">${cnt(s)}</span>${badge(s)}</div>`).join('')}</div>
+<div class="mt-4">${T(['Nama','Kelompok','Status hari ini','Jam','Hadir','Izin','Sakit','Alpa','% hadir'],st.map(x=>td(`<span class="font-bold">${x.a.nama}</span>`,x.a.ku,badge(x.today),x.jam,x.h,x.i,x.s,x.a,x.pct+'%')).join(''))}</div>
+<p class="mt-2 text-xs font-semibold text-slate-600">Kolom Hadir sampai % hadir dihitung untuk bulan ${BLN[P(TODAY).getMonth()]} ${P(TODAY).getFullYear()}.</p>`}
+
+function sPel(){
+ if(!isAd()){const mine=DB.absenPel.filter(x=>x.user===U.u).sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,8);
+  return `${H('Absen saya','Check-in mandiri pelatih')}<div class="mt-4 max-w-xl">${pCard()}</div>
+<h2 class="mb-2 mt-6 font-extrabold">Riwayat absen saya</h2>${T(['Tanggal','Status','Jam masuk','Terlambat','Keterangan'],mine.map(x=>td(ds(x.tgl),badge(x.status),x.jam||'—',x.telat===''?'—':x.telat+' menit',x.alasan||'—')).join(''))}`}
+ const ps=DB.akun.filter(x=>x.peran==='Pelatih').map(p=>({p,...pStat(p)})),log=DB.absenPel.slice().sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,10);
+ return `${H('Absensi pelatih',dl(TODAY))}
+<div class="mt-4">${T(['Pelatih','Status hari ini','Hadir','Izin','Sakit','Alpa','Rata-rata terlambat'],ps.map(x=>td(`<span class="font-bold">${x.p.nama}</span>`,badge(x.today),x.h,x.i,x.s,x.a,x.late+' menit')).join(''))}</div>
+<h2 class="mb-2 mt-6 font-extrabold">Check-in terbaru</h2>${T(['Tanggal','Pelatih','Status','Jam','Terlambat','Keterangan'],log.map(x=>td(ds(x.tgl),x.nama,badge(x.status),x.jam||'—',x.telat===''?'—':x.telat+' menit',x.alasan||'—')).join(''))}`}
+
+function sJad(){
+ const ord=DB.jadwal.slice().sort((a,b)=>HARI.indexOf(a.hari)-HARI.indexOf(b.hari)||a.mulai.localeCompare(b.mulai));
+ return `${H('Jadwal & program','Jadwal mingguan seluruh kelompok')}
+<div class="mt-4 grid gap-4 lg:grid-cols-[1fr_20rem]"><div>
+ ${T(['Hari','Sesi','Jam','Kelompok','Lokasi','Pelatih','Total jarak'],ord.map(j=>td(j.hari,j.sesi,j.mulai+' – '+j.selesai,j.kel,j.lokasi,j.pel,j.total?j.total.toLocaleString('id-ID')+' m':'—')).join(''))}
+ <h2 class="mb-2 mt-6 font-extrabold">Program latihan</h2>
+ <div class="grid gap-3 sm:grid-cols-2">${Object.entries(DB.program).map(([id,b])=>`<div class="card p-4"><div class="flex justify-between"><span class="font-extrabold">${id}</span><span class="rounded-full bg-rose px-2.5 py-0.5 text-xs font-extrabold text-navy">${b.reduce((x,y)=>x+y.m,0).toLocaleString('id-ID')} m</span></div>${b.map(x=>`<p class="mt-2 text-sm"><span class="font-bold">${x.n}</span> · ${x.d}</p>`).join('')}</div>`).join('')}</div></div>
+ <aside><div class="card p-4"><h2 class="font-extrabold">Tambah jadwal latihan</h2><div class="mt-3 space-y-3 text-sm font-bold">
+  <label class="block">Hari<select id="fh" class="mt-1 w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5">${HARI.map(d=>`<option>${d}</option>`).join('')}</select></label>
+  <div class="grid grid-cols-2 gap-2"><label class="block">Mulai<input id="fm" type="time" value="15:30" class="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-2.5"></label><label class="block">Selesai<input id="fs" type="time" value="17:30" class="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-2.5"></label></div>
+  <label class="block">Kelompok<select id="fk" class="mt-1 w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5"><option>KU-1</option><option>KU-2</option><option>KU-3</option><option>Pemula</option></select></label>
+  <label class="block">Lokasi kolam<input id="fl" value="Kolam Utama, 50m" class="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-2.5"></label>
+  <button onclick="addJ()" class="w-full rounded-xl bg-navy py-3 font-extrabold text-white">Simpan jadwal</button></div></div></aside></div>`}
+function addJ(){const m=$('#fm').value,s=$('#fs').value;if(!m||!s)return;DB.jadwal.push({hari:$('#fh').value,sesi:m<'12:00'?'Pagi':'Sore',mulai:m,selesai:s,lokasi:$('#fl').value,kel:$('#fk').value,pel:U.peran==='Pelatih'?U.nama:'—',prog:'',total:0});render()}
+
+function sPre(){const r=DB.prestasi.slice().sort((a,b)=>b.tgl.localeCompare(a.tgl)),nm=n=>(DB.atlet.find(a=>a.nia===n)||{}).nama||n;
+ return `${H('Prestasi',r.length+' hasil lomba tercatat')}<div class="mt-4">${T(['Tanggal','Atlet','Kejuaraan','Nomor','Waktu','Peringkat','Medali'],r.map(p=>td(fdt(p.tgl),`<span class="font-bold">${nm(p.nia)}</span>`,p.kej,p.nomor+'m '+p.gaya.replace('Gaya ',''),`<span class="tabular-nums">${p.w}</span>`,p.rank,p.medali)).join(''))}</div>`}
+
+function sAkun(){return `${H('Akun login','Dibaca dari sheet Akun')}<div class="mt-4">${T(['Username','Nama','Peran','Status','Boleh login'],DB.akun.map(a=>td(`<span class="font-bold">${a.u}</span>`,a.nama,a.peran,a.status,a.ok?'Ya':'Tidak')).join(''))}</div>`}
+
+render();
+</script>
+</body>
+</html>
